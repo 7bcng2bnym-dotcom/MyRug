@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws three richer rugs: ruby (vine scrolls and a star medallion), rose (flower lattice)
-and almond (blossoming branches).  Same needs as make_rugs.py."""
+"""Draws two richer rugs: ruby (vine scrolls and a star medallion) and rose (flower lattice).
+Same needs as make_rugs.py."""
 import math, os, random
 import cairocffi as cairo, cv2, numpy as np
 from make_rugs import Pen, noise, W, H, CX, CY
@@ -10,10 +10,6 @@ RUBY = dict(dark=(30, 16, 22), field=(132, 27, 37), navy=(22, 33, 68), light=(22
 ROSE = dict(dark=(52, 40, 68), field=(98, 142, 184), navy=(46, 76, 128), light=(240, 229, 208),
             gold=(198, 156, 98), pink=(214, 120, 134), blush=(238, 186, 182), wine=(160, 56, 86),
             sage=(112, 142, 114))
-ALMOND = dict(sky=(72, 154, 168), sky2=(100, 176, 182), sky3=(58, 136, 156), dark=(46, 40, 30),
-              bark=(108, 94, 56), moss=(156, 148, 90), white=(242, 238, 224), shade=(196, 210, 204),
-              blush=(228, 184, 176), heart=(170, 74, 56), pollen=(218, 178, 76), line=(40, 70, 80),
-              navy=(30, 46, 62), cream=(232, 222, 198))
 
 
 def ogive(p, x, y, rx, ry, fill, line='dark', lw=4, ripple=0.0, teeth=0):
@@ -279,117 +275,6 @@ def rose(p):
     p.c.restore()
 
 
-# ---------------------------------------------------------------- almond
-def almond(p):
-    c = p.c
-    rnd = random.Random(21)
-    p.colour('sky'); c.paint()
-    for _ in range(5200):                                        # brush strokes in the sky
-        x, y = rnd.uniform(0, W), rnd.uniform(0, H)
-        a = rnd.uniform(-.5, .5) + math.sin(x / 260) * .7
-        L = rnd.uniform(14, 36)
-        c.move_to(x, y); c.line_to(x + L * math.cos(a), y + L * math.sin(a))
-        p.colour(rnd.choice(('sky2', 'sky2', 'sky3'))); c.set_line_width(rnd.uniform(4, 9)); c.stroke()
-    c.set_line_cap(cairo.LINE_CAP_ROUND)
-    flowers = []
-
-    def smooth(pts, n=16):                                       # Catmull-Rom through the points
-        q = [pts[0]] + pts + [pts[-1]]
-        out = []
-        for i in range(1, len(q) - 2):
-            for k in range(n):
-                t = k / n
-                out.append(tuple(.5 * (2 * q[i][j] + (q[i + 1][j] - q[i - 1][j]) * t
-                                       + (2 * q[i - 1][j] - 5 * q[i][j] + 4 * q[i + 1][j] - q[i + 2][j]) * t * t
-                                       + (3 * q[i][j] - q[i - 1][j] - 3 * q[i + 1][j] + q[i + 2][j]) * t ** 3) for j in (0, 1)))
-        return out + [pts[-1]]
-
-    def normal(line, i):
-        (ax, ay), (bx, by) = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
-        d = math.hypot(bx - ax, by - ay) or 1
-        return -(by - ay) / d, (bx - ax) / d
-
-    def branch(pts, w0, w1):
-        line = smooth(pts)
-        widths = [w0 + (w1 - w0) * i / (len(line) - 1) + 3 * math.sin(i * .7) + rnd.uniform(-1.5, 1.5) for i in range(len(line))]
-        sides = []
-        for sign in (1, -1):
-            sides.append([(x + sign * normal(line, i)[0] * widths[i] / 2, y + sign * normal(line, i)[1] * widths[i] / 2)
-                          for i, (x, y) in enumerate(line)])
-        for pt in sides[0] + sides[1][::-1]:
-            c.line_to(*pt)
-        c.close_path(); p.paint('bark', 'dark', 6)
-        for col, off, size in (('moss', -.22, .2), ('dark', .24, .14)):   # light and shadow streaks
-            for i in range(0, len(line) - 4, 5):
-                nx, ny = normal(line, i)
-                c.move_to(line[i][0] + nx * widths[i] * off, line[i][1] + ny * widths[i] * off)
-                c.line_to(line[i + 3][0] + nx * widths[i] * off, line[i + 3][1] + ny * widths[i] * off)
-                p.colour(col); c.set_line_width(max(2, widths[i] * size)); c.stroke()
-        return line
-
-    limbs = [([(-60, 1130), (250, 940), (420, 720), (700, 640), (960, 500), (1190, 450), (1370, 310)], 92, 14),
-             ([(370, 790), (290, 580), (420, 400), (370, 240), (500, 90)], 48, 8),
-             ([(1870, 930), (1590, 850), (1340, 900), (1110, 780), (880, 870), (740, 1010)], 70, 10),
-             ([(690, 640), (750, 440), (920, 320), (880, 150), (1010, 70)], 38, 8),
-             ([(1870, 250), (1660, 250), (1500, 130), (1290, 160), (1150, 90)], 46, 8),
-             ([(1600, 850), (1620, 640), (1480, 540), (1550, 390), (1700, 330)], 38, 7),
-             ([(250, 940), (170, 700), (240, 560), (120, 400), (170, 260)], 42, 7)]
-    lines = []
-    for pts, w0, w1 in limbs:
-        line = smooth(pts)
-        for i in range(12, len(line) - 6, 11):                  # side twigs
-            x, y = line[i]
-            nx, ny = normal(line, i)
-            side = 1 if (i // 11) % 2 else -1
-            L = rnd.uniform(70, 150)
-            tx, ty = x + side * nx * L + rnd.uniform(-45, 45), y + side * ny * L + rnd.uniform(-45, 45)
-            twig = branch([(x, y), ((x + tx) / 2 + rnd.uniform(-22, 22), (y + ty) / 2 + rnd.uniform(-22, 22)), (tx, ty)], 17, 6)
-            lines.append(twig)
-    for pts, w0, w1 in limbs:
-        lines.append(branch(pts, w0, w1))
-    spots = [(pt, i == len(line) - 1) for line in lines for i, pt in enumerate(line) if i % 7 == 3 or i == len(line) - 1]
-    rnd.shuffle(spots)
-    spots.sort(key=lambda s: not s[1])                           # tips blossom first
-    for (x, y), tip in spots:
-        for _ in range(6):
-            fx, fy, r = x + rnd.uniform(-48, 48), y + rnd.uniform(-48, 48), rnd.uniform(28, 48)
-            if 70 < fx < W - 70 and 70 < fy < H - 70 and all(math.hypot(fx - u, fy - v) > (r + q) * .88 for u, v, q in flowers):
-                flowers.append((fx, fy, r))
-                break
-
-    def petal(x, y, a, r, fill):
-        c.save(); c.translate(x, y); c.rotate(a)
-        c.move_to(0, 0)
-        c.curve_to(r * .2, -r * .5, r * .95, -r * .62, r, -r * .12)
-        c.line_to(r * .9, 0); c.line_to(r, r * .12)                 # the little notch of almond petals
-        c.curve_to(r * .95, r * .62, r * .2, r * .5, 0, 0)
-        c.close_path(); c.restore()
-        p.paint(fill, 'line', 2.6)
-
-    for x, y, r in flowers:
-        if not (-20 < x < W + 20 and -20 < y < H + 20):
-            continue
-        turn = rnd.uniform(0, 6.3)
-        if rnd.random() < .17:                                   # a bud
-            for d in (-.35, .35, 0):
-                petal(x, y, turn + d, r * .7, 'blush' if d else 'white')
-            p.circle(x - 5 * math.cos(turn), y - 5 * math.sin(turn), r * .17, 'bark', 'dark', 2)
-            continue
-        base = 'blush' if rnd.random() < .2 else 'white'
-        for k in range(5):
-            petal(x, y, turn + k * 2 * math.pi / 5, r * rnd.uniform(.9, 1.08), base if k % 2 == 0 else ('shade' if base == 'white' else 'white'))
-        p.circle(x, y, r * .2, 'heart', None)
-        for k in range(9):
-            t = turn + k * .7
-            ex, ey = x + r * .5 * math.cos(t), y + r * .5 * math.sin(t)
-            c.move_to(x, y); c.line_to(ex, ey); p.colour('heart'); c.set_line_width(2.4); c.stroke()
-            p.circle(ex, ey, 4.2, 'pollen', None)
-    # the woven edge, with square corners
-    c.set_line_join(cairo.LINE_JOIN_MITER)
-    for inset, col, width in ((15, 'navy', 30), (37, 'cream', 14), (48, 'navy', 8)):
-        c.rectangle(inset, inset, W - 2 * inset, H - 2 * inset); p.colour(col); c.set_line_width(width); c.stroke()
-
-
 # ---------------------------------------------------------------- weaving
 def weave(img, way, seed, mixes=True):
     """Knots and uneven dye, with much less wear than the faded set."""
@@ -433,6 +318,6 @@ def make(name, draw, way, mirrored, out):
 
 if __name__ == '__main__':
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Resources')
-    for name, draw, way, mirrored in (('ruby', ruby, RUBY, True), ('rose', rose, ROSE, True), ('almond', almond, ALMOND, False)):
+    for name, draw, way, mirrored in (('ruby', ruby, RUBY, True), ('rose', rose, ROSE, True)):
         make(name, draw, way, mirrored, out)
         print('drew', name)

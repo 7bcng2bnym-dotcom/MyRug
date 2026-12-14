@@ -8,9 +8,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var scanTimer: Timer?
     private let pictureKey = "picturePath"
     private let designKey = "rugDesign"
-    private let designs = [("ruby", "Ruby scrolls"), ("rose", "Rose garden"), ("almond", "Almond blossom"),
+    private let designs = [("ruby", "Ruby scrolls"), ("rose", "Rose garden"),
                            ("red", "Faded red and navy"), ("navy", "Faded navy and red"),
-                           ("teal", "Faded teal"), ("cream", "Faded cream")]
+                           ("teal", "Faded teal"), ("cream", "Faded cream"),
+                           ("lilies", "Water lilies (Monet)"), ("starry", "The Starry Night (Van Gogh)"),
+                           ("meadow", "Meadow plants")]
     private var currentDesign: String {
         let saved = UserDefaults.standard.string(forKey: designKey) ?? "ruby"
         return designs.contains(where: { $0.0 == saved }) ? saved : "ruby"
@@ -80,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         styles.autoenablesItems = false
         let ownPicture = UserDefaults.standard.string(forKey: pictureKey) != nil
         for (file, title) in designs {
-            if file == "red" { styles.addItem(.separator()) }
+            if file == "red" || file == "lilies" { styles.addItem(.separator()) }
             let item = NSMenuItem(title: title, action: #selector(chooseDesign(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = file

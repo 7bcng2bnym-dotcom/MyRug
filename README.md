@@ -3,7 +3,7 @@
 A cloth rug that lies on your Mac desktop. Drag it, fold it, and sweep your icons under it.
 The app is written in Swift and uses only Apple frameworks.
 
-![Seven rug designs](docs/rugs.jpg)
+![Nine rug designs](docs/rugs.jpg)
 
 ## Build and run
 
@@ -29,9 +29,16 @@ https://developer.apple.com/download/all/
 
 ## Rugs
 
-Pick one under "Rug design". All seven built-in rugs are drawn by code:
-`tools/make_more_rugs.py` (ruby, rose, almond) and `tools/make_rugs.py` (the four faded ones).
-"Use my own picture..." turns any image into the rug.
+Pick one under "Rug design". Six rugs are drawn by code: `tools/make_more_rugs.py` (ruby and rose)
+and `tools/make_rugs.py` (the four faded ones). "Use my own picture..." turns any image into the rug.
+
+The other three are old artworks in the public domain, downloaded from rawpixel:
+
+| Menu name | Artwork | Changes | Source |
+|---|---|---|---|
+| Water lilies (Monet) | Claude Monet, bridge over a pond of water lilies, 1899 | resized | [rawpixel 3896220](https://www.rawpixel.com/image/3896220) |
+| The Starry Night (Van Gogh) | Vincent van Gogh, The Starry Night, 1889 | resized | [rawpixel 537438](https://www.rawpixel.com/image/537438) |
+| Meadow plants | Lithograph signed "TN", most likely Theo Nieuwenhuis (1866-1951) | paper margin cropped, two small insects painted out | [rawpixel 13737295](https://www.rawpixel.com/image/13737295) |
 
 ## How the code is split
 
@@ -45,6 +52,8 @@ Pick one under "Rug design". All seven built-in rugs are drawn by code:
 | Sources/Art.swift | Draws the wooden floor |
 
 ## Credit
+
+The MIT license in `LICENSE` covers the code and the drawn rugs, not the three artworks above.
 
 The idea comes from [Rug by siliconbag](https://github.com/siliconbag/under-the-rug), which was inspired by Terkel.
 This is my own version, written after reading that project. A few lines match it,
