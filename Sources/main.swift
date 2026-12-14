@@ -8,11 +8,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var scanTimer: Timer?
     private let pictureKey = "picturePath"
     private let designKey = "rugDesign"
-    private let designs = [("red", "Faded red and navy"), ("navy", "Faded navy and red"),
+    private let designs = [("ruby", "Ruby scrolls"), ("rose", "Rose garden"), ("almond", "Almond blossom"),
+                           ("red", "Faded red and navy"), ("navy", "Faded navy and red"),
                            ("teal", "Faded teal"), ("cream", "Faded cream")]
     private var currentDesign: String {
-        let saved = UserDefaults.standard.string(forKey: designKey) ?? "red"
-        return designs.contains(where: { $0.0 == saved }) ? saved : "red"
+        let saved = UserDefaults.standard.string(forKey: designKey) ?? "ruby"
+        return designs.contains(where: { $0.0 == saved }) ? saved : "ruby"
     }
     private let wallpaperKey = "previousWallpaper"
 
@@ -79,6 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         styles.autoenablesItems = false
         let ownPicture = UserDefaults.standard.string(forKey: pictureKey) != nil
         for (file, title) in designs {
+            if file == "red" { styles.addItem(.separator()) }
             let item = NSMenuItem(title: title, action: #selector(chooseDesign(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = file

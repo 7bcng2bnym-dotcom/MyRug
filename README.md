@@ -3,7 +3,7 @@
 A cloth rug that lies on your Mac desktop. Drag it, fold it, and sweep your icons under it.
 The app is written in Swift and uses only Apple frameworks.
 
-![Four rug designs](docs/rugs.jpg)
+![Seven rug designs](docs/rugs.jpg)
 
 ## Build and run
 
@@ -29,7 +29,8 @@ https://developer.apple.com/download/all/
 
 ## Rugs
 
-Pick one under "Rug design". The four built-in rugs are drawn by `tools/make_rugs.py`.
+Pick one under "Rug design". All seven built-in rugs are drawn by code:
+`tools/make_more_rugs.py` (ruby, rose, almond) and `tools/make_rugs.py` (the four faded ones).
 "Use my own picture..." turns any image into the rug.
 
 ## How the code is split
